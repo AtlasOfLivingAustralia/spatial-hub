@@ -67,6 +67,7 @@
         sessionId: '${sessionId}',
         loginUrl: '${config.loginUrl}?service=',
         phylolinkUrl: '${config.phylolink.url}',
+        areaReportSpeciesLists: ${(areaReportSpeciesLists as grails.converters.JSON).toString().encodeAsRaw()},
         threatenedQ: '${threatenedQ}',
         invasiveQ: '${invasiveQ}',
         migratoryDR: '${config.lists.migratoryDR}',

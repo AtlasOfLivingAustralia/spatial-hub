@@ -7,9 +7,17 @@
     <uib-progressbar class="progress-striped active" ng-show="items === undefined || items.length == 0"
                      value="100" type='info' title="Updating"><span i18n="47">Loading...</span></uib-progressbar>
 
+    <div class="form-group" ng-if="speciesLists.length">
+        <strong i18n="548">Species lists included</strong>
+        <label class="checkbox-inline" ng-repeat="item in speciesLists">
+            <input type="checkbox" ng-model="item.selected" ng-change="toggleSpeciesList(item)">
+            {{item.name}}
+        </label>
+    </div>
+
     <table class="table table-striped">
         <tbody>
-        <tr ng-repeat="item in items" testTag="reportItem">
+        <tr ng-repeat="item in items" ng-if="!item.reportSpeciesList || item.selected" testTag="reportItem">
             <td style="width:250px;vertical-align: middle;" testTag="name">{{item.name}}</td>
             <td style="text-align:right;width:80px;vertical-align: middle;" testTag="count" >
                 <i ng-hide="item.value !== undefined && item.value !== ''" style="width:16px;height:16px"

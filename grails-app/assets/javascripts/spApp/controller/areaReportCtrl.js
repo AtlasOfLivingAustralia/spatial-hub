@@ -242,6 +242,25 @@
                                 extraQ: ["geospatial_kosher:true"]
                             }];
 
+                        $scope.speciesLists = $.map($SH.areaReportSpeciesLists || [], function (speciesList) {
+                            var selected = speciesList.defaultSelected === true;
+                            return {
+                                name: speciesList.name,
+                                query: {
+                                    q: areaQ.q.concat([speciesList.query]),
+                                    bs: areaQ.bs,
+                                    ws: areaQ.ws,
+                                    wkt: areaQ.wkt,
+                                    qid: areaQ.qid
+                                },
+                                extraQ: [speciesList.query],
+                                reportSpeciesList: true,
+                                selected: selected,
+                                countRequest: 0,
+                                value: selected ? '' : undefined
+                            };
+                        });
+
                         // TODO: move this into config and retrieve from $SH
                         $.each([
                             {
@@ -270,30 +289,6 @@
                                 value: ''
                             },
                             {
-                                name: $i18n(370, "Invasive Species"),
-                                query: {
-                                    q: areaQ.q.concat([$SH.invasiveQ]),
-                                    bs: areaQ.bs,
-                                    ws: areaQ.ws,
-                                    wkt: areaQ.wkt,
-                                    qid: areaQ.qid
-                                },
-                                extraQ: [$SH.invasiveQ],
-                                ignore: $SH.listsUrl === '' || $SH.invasiveQ === ''
-                            },
-                            {
-                                name: $i18n(371, "Threatened Species"),
-                                query: {
-                                    q: areaQ.q.concat([$SH.threatenedQ]),
-                                    bs: areaQ.bs,
-                                    ws: areaQ.ws,
-                                    wkt: areaQ.wkt,
-                                    qid: areaQ.qid
-                                },
-                                extraQ: [$SH.threatenedQ],
-                                ignore: $SH.listsUrl === '' || $SH.threatenedQ === ''
-                            },
-                            {
                                 name: $i18n(372, "Migratory species - EPBC"),
                                 query: {q: areaQ.q, bs: areaQ.bs, ws: areaQ.ws, wkt: areaQ.wkt, qid: areaQ.qid},
                                 link: ListsService.urlUi() + $SH.migratoryDR,
@@ -312,6 +307,10 @@
                             if (v.ignore === undefined || !v.ignore) {
                                 $scope.items.push(v)
                             }
+                        });
+
+                        $.each($scope.speciesLists, function (i, v) {
+                            $scope.items.push(v)
                         });
 
                         $.each(['Algae', 'Amphibians', 'Angiosperms', 'Animals', 'Arthropods', 'Bacteria', 'Birds',
@@ -351,10 +350,16 @@
                 $scope.countNextItem = function(items, index) {
                     if (items[index]) {
                         if (index < items.length) {
-                            if (items[index].query !== undefined) {
+                            if (items[index].reportSpeciesList && !items[index].selected) {
+                                $scope.countNextItem(items, index + 1)
+                            } else if (items[index].query !== undefined) {
                                 items[index].value = '';
                                 if (items[index].occurrences !== undefined && items[index].occurrences) {
                                     $scope.count(items[index], BiocacheService.count(items[index].query, items[index].extraQ)).then(function (count) {
+                                        $scope.countNextItem(items, index + 1)
+                                    })
+                                } else if (items[index].reportSpeciesList) {
+                                    $scope.countConfiguredSpeciesList(items[index]).then(function () {
                                         $scope.countNextItem(items, index + 1)
                                     })
                                 } else if (items[index].name.indexOf('endemic') >= 0) {
@@ -373,6 +378,26 @@
                     }
                     $scope.makeCSV()
                 }
+
+                $scope.countConfiguredSpeciesList = function (item) {
+                    var request = ++item.countRequest;
+                    return BiocacheService.speciesCount(item.query, item.extraQ).then(function (data) {
+                        if (item.selected && request === item.countRequest) {
+                            item.value = data;
+                        }
+                    });
+                };
+
+                $scope.toggleSpeciesList = function (item) {
+                    if (item.selected) {
+                        item.value = '';
+                        $scope.countConfiguredSpeciesList(item).then($scope.makeCSV);
+                    } else {
+                        item.countRequest++;
+                        item.value = undefined;
+                        $scope.makeCSV();
+                    }
+                };
 
                 $scope.count = function (item, promise) {
                     return promise.then(function (data) {
@@ -473,7 +498,8 @@
                     var counting = false;
                     for (var k in $scope.items) {
                         if ($scope.items.hasOwnProperty(k)) {
-                            if ($scope.items[k].value === '') {
+                            if ((!$scope.items[k].reportSpeciesList || $scope.items[k].selected) &&
+                                $scope.items[k].value === '') {
                                 counting = true
                             }
                         }
@@ -482,7 +508,9 @@
                     var csv = '';
                     for (k in $scope.items) {
                         if ($scope.items.hasOwnProperty(k)) {
-                            csv = csv + $scope.items[k].name + ',' + $scope.items[k].value + '\n'
+                            if (!$scope.items[k].reportSpeciesList || $scope.items[k].selected) {
+                                csv = csv + $scope.items[k].name + ',' + $scope.items[k].value + '\n'
+                            }
                         }
                     }
                     var blob = new Blob([csv], {type: 'text/plain'});

@@ -108,6 +108,7 @@ class PortalController {
                                     sessionId    : sessionService.newId(userId),
                                     messagesAge  : messageService.messagesAge,
                                     hub          : hub,
+                                    areaReportSpeciesLists: speciesListCacheService.getAreaReportSpeciesLists(),
                                     threatenedQ  : speciesListCacheService.getThreatenedQValue(),
                                     invasiveQ   : speciesListCacheService.getInvasiveQValue(),
                                     custom_facets: toMapOfLists(config.biocacheService.custom_facets)])
@@ -153,6 +154,7 @@ class PortalController {
             grailsCacheManager.getCache('configCache').clear()
             grailsCacheManager.getCache('threatenedQCache').clear()
             grailsCacheManager.getCache('invasiveQCache').clear()
+            grailsCacheManager.getCache('areaReportSpeciesListsCache').clear()
 
             def r = [message: 'caches cleared']
             render r as JSON

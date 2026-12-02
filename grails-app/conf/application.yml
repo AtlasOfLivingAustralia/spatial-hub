@@ -212,6 +212,12 @@ lists:
     url: 'https://lists.ala.org.au'
     threatenedSpeciesUrl: '/ws/speciesList/?isThreatened=eq:true&isAuthoritative=eq:true'
     invasiveSpeciesUrl: '/ws/speciesList/?isInvasive=eq:true&isAuthoritative=eq:true'
+    # Optional additional area-report list definitions. Each entry needs a name and either
+    # a species-list service URL or a ready-to-use biocache query; defaultSelected defaults to false.
+    # areaReportSpeciesLists:
+    #   - name: "Regional priority species"
+    #     query: "species_list_uid:dr123"
+    #     defaultSelected: false
     facets: true
     migratoryDR: 'dr1005'
     iconicSpeciesDR: 'dr781'

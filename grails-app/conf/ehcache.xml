@@ -22,4 +22,13 @@
         </resources>
     </cache>
 
+    <cache alias="areaReportSpeciesListsCache">
+        <expiry>
+            <ttl unit="minutes">15</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">100</heap>
+        </resources>
+    </cache>
+
 </config>
